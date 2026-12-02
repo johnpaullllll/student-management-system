@@ -1,0 +1,230 @@
+@baseUrl = http://localhost:3443
+@token = {{login.response.body.token}}
+@studentId = 6b1036331fd98656710b572d
+
+### 0. Test MongoDB Connection (Expect 200)
+GET {{baseUrl}}/test-db
+
+### 1. Create a Student (Expect 201)
+POST {{baseUrl}}/students
+Content-Type: application/json
+
+{
+    "name": "Juan Dela Cruz",
+    "email": "juan2@example.com",
+    "course": "BSIT",
+    "year": 1
+}
+
+### 2. Read All Students (Expect 200)
+GET {{baseUrl}}/students
+
+### 3. Read One Student (Expect 200)
+GET {{baseUrl}}/students/{{studentId}}
+
+### 4. Update the Student (Expect 200)
+PUT {{baseUrl}}/students/{{studentId}}
+Content-Type: application/json
+
+{
+    "name": "john paul Updated",
+    "email": "john.updated1@example.com",
+    "course": "BSIT",
+    "year": 3
+}
+
+### 5. Duplicate Email Test — Run BEFORE Delete (Expect 409)
+POST {{baseUrl}}/students
+Content-Type: application/json
+
+{
+    "name": "Mary Grace Maniling Updated",
+    "email": "pokpokngbuyaen.updated@example.com",
+    "course": "BSIT",
+    "year": 4
+}
+
+### 6. Invalid Request Body (Expect 400)
+POST {{baseUrl}}/students
+Content-Type: application/json
+
+{
+    "name": "",
+    "email": "not-an-email",
+    "course": "",
+    "year": 10
+}
+
+### 7. Invalid ID Format (Expect 400)
+GET {{baseUrl}}/students/not-a-valid-id
+
+### 8. Delete the Created Record (Expect 200)
+DELETE {{baseUrl}}/students/{{studentId}}
+
+### 9. Confirm Record No Longer Exists (Expect 404)
+GET {{baseUrl}}/students/{{studentId}}
+
+### 10. Delete Same ID Again (Expect 404)
+DELETE {{baseUrl}}/students/{{studentId}}
+
+### ===== EARLIER TESTS (PRESERVED) =====
+### Home
+GET {{baseUrl}}/
+
+### Get All Books
+GET {{baseUrl}}/books
+Authorization: Bearer 12345
+x-user-role: Faculty
+
+### Get Specific Book
+GET {{baseUrl}}/books/1
+
+### Get Authors
+GET {{baseUrl}}/authors
+
+### Get About
+GET {{baseUrl}}/about
+
+### Get Contact
+GET {{baseUrl}}/contact
+
+### Error Handling Test (Expect 500)
+GET {{baseUrl}}/test-error
+
+
+
+
+
+### ===== WORKSHEET 5: JWT AUTHENTICATION TESTS =====
+
+### 1. Invalid Login Credentials (Expect 401)
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+    "username": "admin",
+    "password": "wrongpassword"
+}
+
+### 2. Valid Login — Generates JWT Token (Expect 200)
+# @name login
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+    "username": "admin",
+    "password": "admin123"
+}
+
+### 3. Access Protected Profile WITH Valid Token (Expect 200)
+GET {{baseUrl}}/profile
+Authorization: Bearer {{token}}
+
+### 4. Create Student WITHOUT Token (Expect 401)
+POST {{baseUrl}}/students
+Content-Type: application/json
+
+{
+    "name": "Maria Clara",
+    "email": "maria@example.com",
+    "course": "BSIT",
+    "year": 2
+}
+
+### 5. Create Student WITH Invalid/Tampered Token (Expect 401)
+POST {{baseUrl}}/students
+Content-Type: application/json
+Authorization: Bearer invalid.fake.token
+
+{
+    "name": "Maria Clara",
+    "email": "maria@example.com",
+    "course": "BSIT",
+    "year": 2
+}
+
+### 6. Create Student WITH Valid Token (Expect 201)
+POST {{baseUrl}}/students
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "name": "Maria Clara",
+    "email": "gehlee_dangca@example.com",
+    "course": "BSIT",
+    "year": 2
+}
+
+### 7. Read All Students — Public GET (Expect 200)
+GET {{baseUrl}}/students
+
+### 8. Update Student WITH Valid Token (Expect 200)
+PUT {{baseUrl}}/students/{{studentId}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "name": "Maria john paul dangca Updated",
+    "email": "gehlee.updated@example.com",
+    "course": "BSIT",
+    "year": 4
+}
+
+### 9. Delete Student WITHOUT Token (Expect 401)
+DELETE {{baseUrl}}/students/{{studentId}}
+
+### 10. Delete Student WITH Valid Token (Expect 200)
+DELETE {{baseUrl}}/students/{{studentId}}
+Authorization: Bearer {{token}}
+
+
+### ===== WORKSHEET 6: PERFORMANCE, CACHING & HEALTH TESTS =====
+
+### 1. Health-Check Endpoint (Expect 200)
+GET {{baseUrl}}/health
+
+### 2. GET /students (Baseline / Cached + Compression Header Check)
+GET {{baseUrl}}/students
+Accept-Encoding: gzip
+
+### 3. Login First if Token Expired (Expect 200)
+# @name login
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+    "username": "admin",
+    "password": "admin123"
+}
+
+### 4. Cache Invalidation — Create Student (Expect 201)
+POST {{baseUrl}}/students
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "name": "Jose Rizal",
+    "email": "jose.rizal@example.com",
+    "course": "BSIT",
+    "year": 3
+}
+
+### 5. GET /students After Create — Should Show Jose Rizal Immediately (Expect 200)
+GET {{baseUrl}}/students
+Accept-Encoding: gzip
+
+### 6. Cache Invalidation — Update Student (Expect 200)
+PUT {{baseUrl}}/students/{{studentId}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "name": "Jose Rizal Updated",
+    "email": "jose.updated@example.com",
+    "course": "BSIT",
+    "year": 4
+}
+
+### 7. Cache Invalidation — Delete Student (Expect 200)
+DELETE {{baseUrl}}/students/{{studentId}}
+Authorization: Bearer {{token}}

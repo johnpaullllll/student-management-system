@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initialscale=1.0">
+ <title>Dashboard</title>
+</head>
+<body> 
+<%- include('partials/header') %>
+
+<h1>Dashboard</h1>
+<p>Welcome to the Dashboard Page</p>
+
+    <% if (totalStudents > 0) { %>
+        <p>Total Students: <%= totalStudents %></p>
+    <% } else { %>
+        <p>No students enrolled yet.</p>
+    <% } %>
+<%- include('partials/footer') %>
+</body>
