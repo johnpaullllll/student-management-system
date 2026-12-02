@@ -1,6 +1,7 @@
 @baseUrl = http://localhost:3443
+#@baseUrl = https://student-management-system-gh6a.onrender.com
 @token = {{login.response.body.token}}
-@studentId = 6b1036331fd98656710b572d
+@studentId = 6b10554a41540191507b457a
 
 ### 0. Test MongoDB Connection (Expect 200)
 GET {{baseUrl}}/test-db
@@ -180,7 +181,7 @@ Authorization: Bearer {{token}}
 
 ### ===== WORKSHEET 6: PERFORMANCE, CACHING & HEALTH TESTS =====
 
-### 1. Health-Check Endpoint (Expect 200)
+### 1. Health-Check Endpoint 
 GET {{baseUrl}}/health
 
 ### 2. GET /students (Baseline / Cached + Compression Header Check)
@@ -203,10 +204,10 @@ Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-    "name": "Jose Rizal",
-    "email": "jose.rizal@example.com",
+    "name": "arriana grande",
+    "email": "arriana.grande@example.com",
     "course": "BSIT",
-    "year": 3
+    "year": 5
 }
 
 ### 5. GET /students After Create — Should Show Jose Rizal Immediately (Expect 200)
