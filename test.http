@@ -11,10 +11,10 @@ POST {{baseUrl}}/students
 Content-Type: application/json
 
 {
-    "name": "Juan Dela Cruz",
-    "email": "juan2@example.com",
+    "name": "Noja Baterbonia",
+    "email": "noja.baterbonia@example.com",
     "course": "BSIT",
-    "year": 1
+    "year": 2
 }
 
 ### 2. Read All Students (Expect 200)
